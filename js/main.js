@@ -156,6 +156,25 @@
     range.setAttribute('aria-valuetext', `${range.value}% antes`);
   };
   range.addEventListener('input', mover);
+
+  // Arrastre con dedo, mouse o lápiz desde cualquier punto de la imagen
+  let dedo = null;
+  const seguir = e => {
+    const r = ba.getBoundingClientRect();
+    range.value = Math.max(0, Math.min(100, (e.clientX - r.left) / r.width * 100));
+    mover();
+  };
+  ba.addEventListener('pointerdown', e => {
+    if (dedo !== null || e.button > 0) return;
+    dedo = e.pointerId;
+    try { ba.setPointerCapture(dedo); } catch (err) { /* el puntero ya se soltó */ }
+    seguir(e);
+  });
+  ba.addEventListener('pointermove', e => { if (e.pointerId === dedo) seguir(e); });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t =>
+    ba.addEventListener(t, e => { if (e.pointerId === dedo) dedo = null; }));
+  // Respaldo para Safari: la página no se desplaza mientras se compara
+  ba.addEventListener('touchmove', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
   mover();
   $$('[data-case]').forEach(b => b.addEventListener('click', () => {
     const c = CASOS[b.dataset.case];
