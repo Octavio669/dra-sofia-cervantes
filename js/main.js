@@ -135,7 +135,14 @@
 
   const video = $('#heroVideo');
   video.muted = video.defaultMuted = true;   // Safari solo permite el arranque automático sin sonido
-  const reproducir = () => { if (video.paused) video.play().catch(() => {}); };
+  const VELOCIDAD = 1.6;                     // 1 = velocidad original
+  const acelerar = () => {
+    video.defaultPlaybackRate = VELOCIDAD;
+    if (video.playbackRate !== VELOCIDAD) video.playbackRate = VELOCIDAD;
+  };
+  const reproducir = () => { acelerar(); if (video.paused) video.play().catch(() => {}); };
+  // Safari puede volver a 1 al cargar o al reanudar: se reaplica
+  ['loadedmetadata', 'playing', 'ratechange'].forEach(t => video.addEventListener(t, acelerar));
   reproducir();
   ['loadeddata', 'canplay'].forEach(t => video.addEventListener(t, reproducir));
   ['load', 'pageshow'].forEach(t => addEventListener(t, reproducir));
