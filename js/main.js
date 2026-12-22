@@ -38,7 +38,6 @@
 
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
   const mensaje = (trat, sede) =>
     `Hola, Dra. Sofia. Me gustaría agendar una cita para ${trat} en la sede de ${sede}. ¿Me indica su disponibilidad?`;
@@ -135,18 +134,14 @@
   /* ========== VIDEO DEL HERO ========== */
 
   const video = $('#heroVideo');
-  const mostrar = () => video.classList.add('ready');
-  video.muted = true;
-  video.addEventListener('playing', mostrar);
-  function reproducir() {
-    if (calm.matches) { video.pause(); video.classList.remove('ready'); return; }
-    if (!video.paused) mostrar();
-    // Si el teléfono bloquea la reproducción (ahorro de batería) queda la imagen fija
-    video.play().catch(() => {});
-  }
+  video.muted = video.defaultMuted = true;   // Safari solo permite el arranque automático sin sonido
+  const reproducir = () => { if (video.paused) video.play().catch(() => {}); };
   reproducir();
-  calm.addEventListener('change', reproducir);
+  ['loadeddata', 'canplay'].forEach(t => video.addEventListener(t, reproducir));
+  ['load', 'pageshow'].forEach(t => addEventListener(t, reproducir));
   document.addEventListener('visibilitychange', () => { if (!document.hidden) reproducir(); });
+  // Si iOS lo bloquea (p. ej. modo de bajo consumo), arranca con el primer toque o desplazamiento
+  ['touchstart', 'touchend', 'click', 'scroll'].forEach(t => addEventListener(t, reproducir, { passive: true }));
 
   /* ========== ANTES / DESPUÉS ========== */
 
